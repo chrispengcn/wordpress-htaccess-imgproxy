@@ -1,0 +1,33 @@
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
+
+# ====================== 全站自动 WebP + imgproxy 代理 ======================
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 只处理图片
+RewriteCond %{REQUEST_URI} \.(jpe?g|png)$ [NC]
+
+# 浏览器支持 WebP
+RewriteCond %{HTTP_ACCEPT} image/webp
+
+# 转发到 imgproxy（路径完全统一：/var/www/html）
+RewriteRule ^(.*)$ http://imgproxy:8080/unsafe/format:webp/local://%{DOCUMENT_ROOT}/$1 [P,L]
+</IfModule>
+
+# WebP 标头
+<IfModule mod_headers.c>
+AddType image/webp .webp
+Header set Vary "Accept"
+Header set Cache-Control "public, max-age=31536000"
+</IfModule>
